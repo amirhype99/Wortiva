@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile, preferences, and verified progress state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID" },
+        "displayName": { "type": "string", "description": "Learner display name (1-80 chars)" },
+        "email": { "type": "string", "description": "Learner email address if provided" },
+        "emailVerified": { "type": "boolean", "description": "Whether email is verified" },
+        "phoneNumber": { "type": "string", "description": "Verified phone number in E.164 format" },
+        "avatarId": { "type": "string", "description": "Selected SVG avatar identifier or google-photo" },
+        "photoUrl": { "type": "string", "description": "Optional verified OAuth photo URL" },
+        "uiLang": { "type": "string", "enum": ["de", "fa", "en", "tr"] },
+        "preferredTranslationLang": { "type": "string", "enum": ["fa", "en", "tr"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "dailyGoalMinutes": { "type": "integer", "description": "10 to 120 minutes" },
+        "remindersEnabled": { "type": "boolean" },
+        "currentLevel": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] },
+        "placementCompleted": { "type": "boolean" },
+        "xpPoints": { "type": "integer", "description": "Starts strictly at 0 for new accounts" },
+        "streakDays": { "type": "integer", "description": "Starts strictly at 0 for new accounts" },
+        "studyMinutes": { "type": "integer", "description": "Starts strictly at 0 for new accounts" },
+        "lastActiveDate": { "type": "string", "description": "YYYY-MM-DD in learner local timezone" },
+        "timezone": { "type": "string", "description": "IANA timezone identifier" },
+        "completedLessonIds": { "type": "array", "items": { "type": "string" } },
+        "completedActivityIds": { "type": "array", "items": { "type": "string" } },
+        "favoriteWordIds": { "type": "array", "items": { "type": "string" } },
+        "recentWordIds": { "type": "array", "items": { "type": "string" } },
+        "difficultWordIds": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "integer" },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarId",
+        "uiLang",
+        "preferredTranslationLang",
+        "theme",
+        "dailyGoalMinutes",
+        "remindersEnabled",
+        "currentLevel",
+        "placementCompleted",
+        "xpPoints",
+        "streakDays",
+        "studyMinutes",
+        "lastActiveDate",
+        "timezone",
+        "completedLessonIds",
+        "completedActivityIds",
+        "favoriteWordIds",
+        "recentWordIds",
+        "difficultWordIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserFlashcard": {
+      "title": "UserFlashcard",
+      "description": "Learner-specific spaced-repetition flashcard (SM-2 state).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "dictionaryId": { "type": "string" },
+        "front": { "type": "string" },
+        "article": { "type": "string" },
+        "ipa": { "type": "string" },
+        "meanings": { "type": "object" },
+        "example": { "type": "object" },
+        "cefr": { "type": "string" },
+        "easeFactor": { "type": "number" },
+        "interval": { "type": "integer" },
+        "repetitions": { "type": "integer" },
+        "nextReviewAt": { "type": "integer" },
+        "lastReviewedAt": { "type": "integer" },
+        "isDifficult": { "type": "boolean" }
+      },
+      "required": ["id", "dictionaryId", "front", "cefr", "easeFactor", "interval", "repetitions", "nextReviewAt"]
+    },
+    "DailyActivity": {
+      "title": "DailyActivity",
+      "description": "Per-calendar-day study activity metrics in the user's timezone.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string" },
+        "minutes": { "type": "integer" },
+        "xpEarned": { "type": "integer" },
+        "activitiesCount": { "type": "integer" }
+      },
+      "required": ["dateKey", "minutes", "xpEarned", "activitiesCount"]
+    },
+    "VocabularyCollection": {
+      "title": "VocabularyCollection",
+      "description": "Custom learner vocabulary collection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "wordIds": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "integer" },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": ["id", "name", "wordIds", "createdAt", "updatedAt"]
+    },
+    "SavedTranslation": {
+      "title": "SavedTranslation",
+      "description": "Saved translation history or favorite item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sourceText": { "type": "string" },
+        "translatedText": { "type": "string" },
+        "sourceLang": { "type": "string" },
+        "targetLang": { "type": "string" },
+        "isFavorite": { "type": "boolean" },
+        "createdAt": { "type": "integer" }
+      },
+      "required": ["id", "sourceText", "translatedText", "sourceLang", "targetLang", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private learner profile & progress document owned by {userId}"
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": "UserFlashcard",
+      "description": "Learner's personal SM-2 flashcard deck"
+    },
+    "/users/{userId}/dailyActivity/{dateKey}": {
+      "schema": "DailyActivity",
+      "description": "Daily learning log keyed by YYYY-MM-DD"
+    },
+    "/users/{userId}/collections/{collectionId}": {
+      "schema": "VocabularyCollection",
+      "description": "Learner's personal vocabulary lists"
+    },
+    "/users/{userId}/translations/{translationId}": {
+      "schema": "SavedTranslation",
+      "description": "Learner's saved translations"
+    }
+  }
+}

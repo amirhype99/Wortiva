@@ -1,0 +1,6 @@
+{
+  "name": "Wortiva",
+  "description": "German Language Intelligence & Learning Platform supporting German ↔ Persian, English, and Turkish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
